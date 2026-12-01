@@ -1,0 +1,13 @@
+build,workload,func,ns_per_elem
+base,skewed,sum,0.6749
+base,skewed,switch,2.5015
+base,random,sum,0.6585
+base,random,switch,7.4399
+pgo_skew,skewed,sum,0.5536
+pgo_skew,skewed,switch,2.5341
+pgo_skew,random,sum,3.6339
+pgo_skew,random,switch,7.7211
+pgo_rand,skewed,sum,0.6984
+pgo_rand,skewed,switch,2.8054
+pgo_rand,random,sum,0.6726
+pgo_rand,random,switch,7.6116

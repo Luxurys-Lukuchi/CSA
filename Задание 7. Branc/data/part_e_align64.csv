@@ -1,0 +1,14 @@
+group,variant,pattern,ns_per_call
+dispatch,switch_8,const,1.8698
+dispatch,fn_table_8,const,1.3059
+dispatch,switch_8,cycle,2.7679
+dispatch,fn_table_8,cycle,1.9596
+dispatch,switch_8,random,8.4496
+dispatch,fn_table_8,random,7.2265
+dispatch,direct_noinline,const,1.2747
+dispatch,direct_inline,const,0.3969
+oop,virtual_monomorphic,const,0.5905
+oop,virtual_polymorphic,random,5.0033
+oop,final_devirt,const,0.3961
+oop,crtp_static,const,0.3957
+layout,hot_with_cold,no_errors,0.4877

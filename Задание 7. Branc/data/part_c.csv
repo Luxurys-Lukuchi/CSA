@@ -1,0 +1,11 @@
+experiment,variant,ns_per_elem
+ascii_islower,comparisons,0.6527
+ascii_islower,table_256B,0.3253
+partition_orders,branchy_single_pass,3.9786
+partition_orders,split_total_with_part,5.9782
+partition_orders,split_work_only,1.2572
+flags_inc,if_branchy,3.5496
+flags_inc,arith_01,0.5005
+flags_clear,if_branchy,3.5526
+flags_clear,mul_not_flag,0.5998
+flags_clear,ternary_cmov,3.5720

@@ -1,0 +1,88 @@
+
+"AMD uProf (Version:6.0.1520.0)"
+PERFORMANCE ANALYSIS REPORT
+
+EXECUTION
+Target Path:,"C:\Users\Lux\AppData\Local\Temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+Command Line Arguments:,"uprof switch skewed 1200 "
+Working Directory:,"C:\Users\Lux\Desktop\CSA\??????? 7. Branc"
+Environment Variables:
+CPU Details:,"Family(0x17), Model(0x60), Number of Cores(12)"
+Operating System:,"Win1125H2-64"
+Profile Command:,"AMDuProfCLI.exe profile --config branch -o C:\Users\Lux\AppData\Local\Temp\uprof_lab7_f2\pgo_sw_skew C:\Users\Lux\AppData\Local\Temp\uprof_lab7_f2\part_f_pgo_skew.exe uprof switch skewed 1200"
+
+PROFILE DETAILS
+Profile Session Type:,"Investigate Branching"
+Profile Scope:,"Single Application"
+CPU Mask:,"0-11"
+CPU Affinity Mask:,"0-11"
+Profile Start Time:,"Tue Dec  1 23:34:20 2026"
+Profile End Time:,"Tue Dec  1 23:34:26 2026"
+Profile Duration:,"5.949 seconds"
+Data Folder:,"C:\Users\Lux\AppData\Local\Temp\uprof_lab7_f2\pgo_sw_skew"
+Virtual Machine:,"Yes"
+Hypervisor Vendor:,"Microsoft Hyper-V"
+Call Stack Sampling:,"False"
+Selected View:,"Branch"
+
+MONITORED EVENTS
+PMC Events:,Name,Interval,Unitmask,Countmask,Invert Countmask,User,OS,Description
+,"CYCLES_NOT_IN_HALT (PMCx076)",250000,0x00,0x00,False,True,False,"The number of cpu cycles when the thread is not in halt state."
+,"BpL1BTBCorrect (PMCx08A)",25000,0x00,0x00,False,True,False,"L1 Branch Prediction Overrides Existing Prediction (speculative)"
+,"BpL2BTBCorrect (PMCx08B)",25000,0x00,0x00,False,True,False,"L2 Branch Prediction Overrides Existing Prediction (speculative)"
+,"RETIRED_INST (PMCx0C0)",250000,0x00,0x00,False,True,False,"The number of instructions retired from execution. This count includes exceptions and interrupts. Each exception or interrupt is counted as one instruction."
+,"RETIRED_BR_INST (PMCx0C2)",25000,0x00,0x00,False,True,False,"The number of branch instructions retired. This includes all types of architectural control flow changes, including exceptions and interrupts."
+,"RETIRED_BR_INST_MISP (PMCx0C3)",25000,0x00,0x00,False,True,False,"The number of retired branch instructions, that were mispredicted.Note that only EX direct mispredicts and indirect target mispredicts are counted
+            "
+,"ExRetBrnTkn (PMCx0C4)",25000,0x00,0x00,False,True,False,"The number of taken branches that were retired. This includes all types of architectural control flow changes, including exceptions and interrupts."
+,"ExRetBrnTknMisp (PMCx0C5)",25000,0x00,0x00,False,True,False,"The number of retired taken branch instructions that were mispredicted."
+,"ExRetNearRet (PMCx0C8)",25000,0x00,0x00,False,True,False,"The number of near return instructions (RET or RET Iw) retired."
+,"ExRetNearRetMispred (PMCx0C9)",25000,0x00,0x00,False,True,False,"The number of near returns retired that were not correctly predicted by the return address predictor. Each such mispredict incurs the same penalty as a mispredicted conditional branch instruction."
+,"ExRetBrnIndMisp (PMCx0CA)",25000,0x00,0x00,False,True,False,"The number of indirect branches retired that were not correctly predicted. Each such mispredict incurs the same penalty as a mispredicted conditional branch instruction. Note that only EX mispredicts are counted."
+
+
+DERIVED METRICS
+Metric Name,Expression,Description
+"CPI","CYCLES_NOT_IN_HALT / RETIRED_INST","The average number of CPU cycles consumed to retire an instruction. This metric is computed as the ratio of CYCLES_NOT_IN_HALT to RETIRED_INST event. The higher values means the application consumes more CPU cycles to retire an instruction due to high cache misses, branch mispredictions, pipeline stalls, I/O or any other bottlenecks. If the CPI values exceeds a threshold value, it will be highlighted in pink."
+"RETIRED_BR_INST (PTI)","( RETIRED_BR_INST * 1000 ) / RETIRED_INST","The number of retired branch instructions per thousand retired instructions."
+"RETIRED_BR_INST_MISP (PTI)","( RETIRED_BR_INST_MISP * 1000 ) / RETIRED_INST","The number of retired mispredicted branches per thousand retired instructions. Branch mispredictions incur significant performance penalty and this metric value should be reduced."
+"RETIRED_BR_INST_MISP_RATIO","RETIRED_BR_INST_MISP / RETIRED_BR_INST","This metric is computed as retired mispredicted branches divided by the total number of retired branch instructions."
+"%RETIRED_BR_INST_MISP","( RETIRED_BR_INST_MISP * 100 ) / RETIRED_BR_INST","The percentage of retired mispredicted branches with respect to the total number of retired branches."
+"RETIRED_BR_INST_RATE","RETIRED_BR_INST / RETIRED_INST","The number of retired branch instructions rate. This metric is computed as retired branches divided by the total number of retired instructions."
+"RETIRED_BR_INST_MISP_RATE","RETIRED_BR_INST_MISP / RETIRED_INST","This metric is computed as retired mispredicted branches divided by the total number of retired instructions."
+
+
+APPLICATION PERFORMANCE SNAPSHOT
+Thread Count,"4"
+
+
+"10 HOTTEST FUNCTIONS (Sort Event - CYCLES_NOT_IN_HALT)"
+FUNCTION,"CYCLES_NOT_IN_HALT","RETIRED_INST","CPI","RETIRED_BR_INST (PTI)","RETIRED_BR_INST_MISP (PTI)","RETIRED_BR_INST_MISP_RATIO","%RETIRED_BR_INST_MISP","RETIRED_BR_INST_RATE","RETIRED_BR_INST_MISP_RATE",Module
+"part_f_pgo_skew.exe!0x140001564",5556.0000,7152.0000,0.7768,235.2768,13.4787,0.0573,5.7289,0.2353,0.0135,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+"part_f_pgo_skew.exe!0x140001573",3326.0000,4371.0000,0.7609,230.2219,14.8707,0.0646,6.4593,0.2302,0.0149,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+"part_f_pgo_skew.exe!0x140001570",2936.0000,3926.0000,0.7478,233.6220,13.6271,0.0583,5.8330,0.2336,0.0136,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+"part_f_pgo_skew.exe!0x140001554",1972.0000,2676.0000,0.7369,227.9148,14.2750,0.0626,6.2633,0.2279,0.0143,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+"part_f_pgo_skew.exe!0x140001560",1941.0000,2590.0000,0.7494,226.2548,14.4402,0.0638,6.3823,0.2263,0.0144,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+"part_f_pgo_skew.exe!0x140001579",516.0000,677.0000,0.7622,231.9055,14.7710,0.0637,6.3694,0.2319,0.0148,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+"part_f_pgo_skew.exe!0x140001593",274.0000,365.0000,0.7507,235.0685,15.3425,0.0653,6.5268,0.2351,0.0153,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+"part_f_pgo_skew.exe!0x1400015a3",263.0000,302.0000,0.8709,231.7881,14.5695,0.0629,6.2857,0.2318,0.0146,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+"part_f_pgo_skew.exe!0x140001576",245.0000,325.0000,0.7538,239.0769,16.0000,0.0669,6.6924,0.2391,0.0160,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+"part_f_pgo_skew.exe!0x1400015c3",242.0000,283.0000,0.8551,247.3498,12.7208,0.0514,5.1429,0.2473,0.0127,"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe"
+
+"10 HOTTEST PROCESSES (Sort Event - CYCLES_NOT_IN_HALT)"
+PROCESS,"CYCLES_NOT_IN_HALT","RETIRED_INST","CPI","RETIRED_BR_INST (PTI)","RETIRED_BR_INST_MISP (PTI)","RETIRED_BR_INST_MISP_RATIO","%RETIRED_BR_INST_MISP","RETIRED_BR_INST_RATE","RETIRED_BR_INST_MISP_RATE"
+"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe (PID:13036)",18253.0000,23949.0000,0.7622,231.5713,14.0590,0.0607,6.0712,0.2316,0.0141
+
+"10 HOTTEST MODULES (Sort Event - CYCLES_NOT_IN_HALT)"
+MODULE,"CYCLES_NOT_IN_HALT","RETIRED_INST","CPI","RETIRED_BR_INST (PTI)","RETIRED_BR_INST_MISP (PTI)","RETIRED_BR_INST_MISP_RATIO","%RETIRED_BR_INST_MISP","RETIRED_BR_INST_RATE","RETIRED_BR_INST_MISP_RATE"
+"c:\users\lux\appdata\local\temp\uprof_lab7_f2\part_f_pgo_skew.exe",18221.0000,23930.0000,0.7614,231.5963,14.0702,0.0608,6.0753,0.2316,0.0141
+"c:\windows\system32\ntdll.dll",21.0000,15.0000,1.4000,240.0000,0.0000,0.0000,0.0000,0.2400,0.0000
+"c:\windows\system32\ucrtbase.dll",11.0000,3.0000,3.6667,66.6667,0.0000,0.0000,0.0000,0.0667,0.0000
+"c:\windows\system32\kernelbase.dll",0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+
+"10 HOTTEST THREADS (Sort Event - CYCLES_NOT_IN_HALT)"
+THREAD,"CYCLES_NOT_IN_HALT","RETIRED_INST","CPI","RETIRED_BR_INST (PTI)","RETIRED_BR_INST_MISP (PTI)","RETIRED_BR_INST_MISP_RATIO","%RETIRED_BR_INST_MISP","RETIRED_BR_INST_RATE","RETIRED_BR_INST_MISP_RATE",THREAD ID
+"Thread-22160 (PID:13036)",18244.0000,23944.0000,0.7619,231.5653,14.0620,0.0607,6.0726,0.2316,0.0141,"22160"
+"Thread-20496 (PID:13036)",5.0000,3.0000,1.6667,266.6667,0.0000,0.0000,0.0000,0.2667,0.0000,"20496"
+"Thread-22380 (PID:13036)",3.0000,1.0000,3.0000,200.0000,0.0000,0.0000,0.0000,0.2000,0.0000,"22380"
+"Thread-2876 (PID:13036)",1.0000,1.0000,1.0000,300.0000,0.0000,0.0000,0.0000,0.3000,0.0000,"2876"
