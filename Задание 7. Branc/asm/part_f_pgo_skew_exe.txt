@@ -1,0 +1,215 @@
+> 00000001400014e0 <_Z7pgo_sumPKiyi.constprop.0>:
+     1400014e0:	41 89 d0             	mov    r8d,edx
+     1400014e3:	4c 8d 89 00 09 3d 00 	lea    r9,[rcx+0x3d0900]
+     1400014ea:	48 89 ca             	mov    rdx,rcx
+     1400014ed:	31 c9                	xor    ecx,ecx
+>    1400014ef:	eb 1b                	jmp    14000150c <_Z7pgo_sumPKiyi.constprop.0+0x2c>
+     1400014f1:	0f 1f 40 00          	nop    DWORD PTR [rax+0x0]
+     1400014f5:	66 66 2e 0f 1f 84 00 	data16 cs nop WORD PTR [rax+rax*1+0x0]
+     1400014fc:	00 00 00 00 
+     140001500:	48 83 c2 04          	add    rdx,0x4
+     140001504:	48 01 c1             	add    rcx,rax
+     140001507:	4c 39 ca             	cmp    rdx,r9
+>    14000150a:	74 11                	je     14000151d <_Z7pgo_sumPKiyi.constprop.0+0x3d>
+     14000150c:	48 63 02             	movsxd rax,DWORD PTR [rdx]
+     14000150f:	44 39 c0             	cmp    eax,r8d
+>    140001512:	7c ec                	jl     140001500 <_Z7pgo_sumPKiyi.constprop.0+0x20>
+     140001514:	48 83 c2 04          	add    rdx,0x4
+     140001518:	4c 39 ca             	cmp    rdx,r9
+>    14000151b:	75 ef                	jne    14000150c <_Z7pgo_sumPKiyi.constprop.0+0x2c>
+     14000151d:	48 89 c8             	mov    rax,rcx
+     140001520:	c3                   	ret
+     140001521:	0f 1f 40 00          	nop    DWORD PTR [rax+0x0]
+     140001525:	66 66 2e 0f 1f 84 00 	data16 cs nop WORD PTR [rax+rax*1+0x0]
+     14000152c:	00 00 00 00 
+  
+  0000000140001530 <_Z10pgo_switchPKhPKiy.constprop.0>:
+     140001530:	31 c0                	xor    eax,eax
+     140001532:	4c 8d 0d b3 9b 00 00 	lea    r9,[rip+0x9bb3]        # 14000b0ec <.rdata+0xdc>
+     140001539:	49 89 c8             	mov    r8,rcx
+     14000153c:	49 89 d2             	mov    r10,rdx
+     14000153f:	31 c9                	xor    ecx,ecx
+     140001541:	0f 1f 40 00          	nop    DWORD PTR [rax+0x0]
+     140001545:	66 66 2e 0f 1f 84 00 	data16 cs nop WORD PTR [rax+rax*1+0x0]
+     14000154c:	00 00 00 00 
+     140001550:	41 8b 14 82          	mov    edx,DWORD PTR [r10+rax*4]
+     140001554:	41 80 3c 00 06       	cmp    BYTE PTR [r8+rax*1],0x6
+     140001559:	77 70                	ja     1400015cb <_Z10pgo_switchPKhPKiy.constprop.0+0x9b>
+     14000155b:	45 0f b6 1c 00       	movzx  r11d,BYTE PTR [r8+rax*1]
+     140001560:	4f 63 1c 99          	movsxd r11,DWORD PTR [r9+r11*4]
+     140001564:	4d 01 cb             	add    r11,r9
+     140001567:	41 ff e3             	jmp    r11
+     14000156a:	66 0f 1f 44 00 00    	nop    WORD PTR [rax+rax*1+0x0]
+     140001570:	83 c2 01             	add    edx,0x1
+     140001573:	48 63 d2             	movsxd rdx,edx
+     140001576:	48 01 d1             	add    rcx,rdx
+     140001579:	48 83 c0 01          	add    rax,0x1
+     14000157d:	48 3d 40 42 0f 00    	cmp    rax,0xf4240
+     140001583:	75 cb                	jne    140001550 <_Z10pgo_switchPKhPKiy.constprop.0+0x20>
+     140001585:	48 89 c8             	mov    rax,rcx
+>    1400083ec:	e8 ef 90 ff ff       	call   1400014e0 <_Z7pgo_sumPKiyi.constprop.0>
+     1400083f1:	48 8b 94 24 90 00 00 	mov    rdx,QWORD PTR [rsp+0x90]
+     1400083f8:	00 
+     1400083f9:	48 8b 8c 24 b0 00 00 	mov    rcx,QWORD PTR [rsp+0xb0]
+     140008400:	00 
+     140008401:	48 89 c3             	mov    rbx,rax
+     140008404:	e8 27 91 ff ff       	call   140001530 <_Z10pgo_switchPKhPKiy.constprop.0>
+     140008409:	48 01 c3             	add    rbx,rax
+     14000840c:	48 01 dd             	add    rbp,rbx
+     14000840f:	83 ee 01             	sub    esi,0x1
+     140008412:	75 cc                	jne    1400083e0 <main+0xb0>
+     140008414:	48 8b 94 24 c0 00 00 	mov    rdx,QWORD PTR [rsp+0xc0]
+     14000841b:	00 
+     14000841c:	48 8b 8c 24 b0 00 00 	mov    rcx,QWORD PTR [rsp+0xb0]
+     140008423:	00 
+     140008424:	e8 c7 91 ff ff       	call   1400015f0 <_ZNSt12_Vector_baseIhSaIhEED2Ev.isra.0>
+     140008429:	48 8b 94 24 a0 00 00 	mov    rdx,QWORD PTR [rsp+0xa0]
+     140008430:	00 
+     140008431:	48 8b 8c 24 90 00 00 	mov    rcx,QWORD PTR [rsp+0x90]
+     140008438:	00 
+     140008439:	e8 c2 91 ff ff       	call   140001600 <_ZNSt12_Vector_baseIiSaIiEED2Ev.isra.0>
+     14000843e:	90                   	nop
+     14000843f:	0f 28 b4 24 d0 00 00 	movaps xmm6,XMMWORD PTR [rsp+0xd0]
+     140008446:	00 
+     140008447:	0f 28 bc 24 e0 00 00 	movaps xmm7,XMMWORD PTR [rsp+0xe0]
+     14000844e:	00 
+     14000844f:	31 c0                	xor    eax,eax
+     140008451:	48 81 c4 f8 00 00 00 	add    rsp,0xf8
+     140008458:	5b                   	pop    rbx
+     140008459:	5e                   	pop    rsi
+     14000845a:	5f                   	pop    rdi
+>    1400084df:	e8 fc 8f ff ff       	call   1400014e0 <_Z7pgo_sumPKiyi.constprop.0>
+     1400084e4:	8b 54 24 4c          	mov    edx,DWORD PTR [rsp+0x4c]
+     1400084e8:	48 8b 4c 24 50       	mov    rcx,QWORD PTR [rsp+0x50]
+>    1400084ed:	e8 ee 8f ff ff       	call   1400014e0 <_Z7pgo_sumPKiyi.constprop.0>
+     1400084f2:	b9 06 00 00 00       	mov    ecx,0x6
+     1400084f7:	89 f0                	mov    eax,esi
+     1400084f9:	48 8d bc 24 90 00 00 	lea    rdi,[rsp+0x90]
+     140008500:	00 
+     140008501:	ba 09 00 00 00       	mov    edx,0x9
+     140008506:	f3 ab                	rep stos DWORD PTR [rdi],eax
+     140008508:	48 8d ac 24 90 00 00 	lea    rbp,[rsp+0x90]
+     14000850f:	00 
+     140008510:	48 89 e9             	mov    rcx,rbp
+     140008513:	e8 48 f9 ff ff       	call   140007e60 <_ZNSt6vectorIdSaIdEE7reserveEy>
+     140008518:	bf 09 00 00 00       	mov    edi,0x9
+     14000851d:	e8 46 91 ff ff       	call   140001668 <_ZNSt6chrono3_V212steady_clock3nowEv>
+     140008522:	66 0f ef c0          	pxor   xmm0,xmm0
+     140008526:	31 db                	xor    ebx,ebx
+     140008528:	41 b8 08 00 00 00    	mov    r8d,0x8
+     14000852e:	f2 48 0f 2a c0       	cvtsi2sd xmm0,rax
+     140008533:	f2 0f 5e 05 15 2c 00 	divsd  xmm0,QWORD PTR [rip+0x2c15]        # 14000b150 <C.9.0+0x10>
+     14000853a:	00 
+     14000853b:	66 0f 28 f0          	movapd xmm6,xmm0
+     14000853f:	8b 54 24 4c          	mov    edx,DWORD PTR [rsp+0x4c]
+     140008543:	48 8b 4c 24 50       	mov    rcx,QWORD PTR [rsp+0x50]
+     140008548:	44 89 44 24 3c       	mov    DWORD PTR [rsp+0x3c],r8d
+>    14000854d:	e8 8e 8f ff ff       	call   1400014e0 <_Z7pgo_sumPKiyi.constprop.0>
+     140008552:	44 8b 44 24 3c       	mov    r8d,DWORD PTR [rsp+0x3c]
+     140008557:	48 01 c3             	add    rbx,rax
+     14000855a:	41 83 e8 01          	sub    r8d,0x1
+     14000855e:	75 df                	jne    14000853f <main+0x20f>
+     140008560:	e8 03 91 ff ff       	call   140001668 <_ZNSt6chrono3_V212steady_clock3nowEv>
+     140008565:	66 0f ef c0          	pxor   xmm0,xmm0
+     140008569:	f2 48 0f 2a c0       	cvtsi2sd xmm0,rax
+     14000856e:	f2 0f 5e 05 da 2b 00 	divsd  xmm0,QWORD PTR [rip+0x2bda]        # 14000b150 <C.9.0+0x10>
+     140008575:	00 
+     140008576:	f2 0f 5c c6          	subsd  xmm0,xmm6
+     14000857a:	f2 0f 59 05 ce 2b 00 	mulsd  xmm0,QWORD PTR [rip+0x2bce]        # 14000b150 <C.9.0+0x10>
+     140008581:	00 
+     140008582:	48 8b 84 24 98 00 00 	mov    rax,QWORD PTR [rsp+0x98]
+     140008589:	00 
+     14000858a:	f2 0f 5e 05 ce 2b 00 	divsd  xmm0,QWORD PTR [rip+0x2bce]        # 14000b160 <C.9.0+0x20>
+     140008591:	00 
+     140008592:	f2 0f 11 84 24 b0 00 	movsd  QWORD PTR [rsp+0xb0],xmm0
+     140008599:	00 00 
+     14000859b:	48 3b 84 24 a0 00 00 	cmp    rax,QWORD PTR [rsp+0xa0]
+     1400085a2:	00 
+     1400085a3:	0f 85 55 04 00 00    	jne    1400089fe <main+0x6ce>
+     1400085a9:	48 8d 94 24 b0 00 00 	lea    rdx,[rsp+0xb0]
+     1400085b0:	00 
+     1400085b1:	48 89 e9             	mov    rcx,rbp
+     1400085b4:	e8 d7 f7 ff ff       	call   140007d90 <_ZNSt6vectorIdSaIdEE17_M_realloc_appendIJdEEEvDpOT_>
+     1400085b9:	83 ef 01             	sub    edi,0x1
+     1400085bc:	0f 85 5b ff ff ff    	jne    14000851d <main+0x1ed>
+     1400085c2:	48 89 ea             	mov    rdx,rbp
+     1400085c5:	48 8d 8c 24 b0 00 00 	lea    rcx,[rsp+0xb0]
+     1400085cc:	00 
+>    140008a1c:	e8 bf 8a ff ff       	call   1400014e0 <_Z7pgo_sumPKiyi.constprop.0>
+     140008a21:	e9 1f ff ff ff       	jmp    140008945 <main+0x615>
+     140008a26:	eb 9d                	jmp    1400089c5 <main+0x695>
+     140008a28:	48 8d 0d 2b 26 00 00 	lea    rcx,[rip+0x262b]        # 14000b05a <.rdata+0x4a>
+     140008a2f:	e8 0c 8c ff ff       	call   140001640 <_ZSt20__throw_out_of_rangePKc>
+     140008a34:	48 8d 0d 1f 26 00 00 	lea    rcx,[rip+0x261f]        # 14000b05a <.rdata+0x4a>
+     140008a3b:	e8 f8 8b ff ff       	call   140001638 <_ZSt24__throw_invalid_argumentPKc>
+     140008a40:	48 89 c3             	mov    rbx,rax
+     140008a43:	eb 0d                	jmp    140008a52 <main+0x722>
+     140008a45:	48 8d 4c 24 70       	lea    rcx,[rsp+0x70]
+     140008a4a:	48 89 c3             	mov    rbx,rax
+     140008a4d:	e8 ae f8 ff ff       	call   140008300 <_ZZN9__gnu_cxx6__stoaIlicJiEEET0_PFT_PKT1_PPS3_DpT2_EPKcS5_PyS9_EN11_Save_errnoD1Ev>
+     140008a52:	48 8d 8c 24 b0 00 00 	lea    rcx,[rsp+0xb0]
+     140008a59:	00 
+     140008a5a:	e8 01 8c ff ff       	call   140001660 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE10_M_disposeEv>
+     140008a5f:	48 89 d9             	mov    rcx,rbx
+     140008a62:	e8 99 92 ff ff       	call   140001d00 <_Unwind_Resume>
+     140008a67:	f2 0f 11 00          	movsd  QWORD PTR [rax],xmm0
+     140008a6b:	48 83 c0 08          	add    rax,0x8
+     140008a6f:	48 89 84 24 98 00 00 	mov    QWORD PTR [rsp+0x98],rax
+     140008a76:	00 
+     140008a77:	e9 55 fc ff ff       	jmp    1400086d1 <main+0x3a1>
+     140008a7c:	90                   	nop
+     140008a7d:	90                   	nop
+     140008a7e:	90                   	nop
+     140008a7f:	90                   	nop
+  
+  0000000140008a80 <_ZL13make_workloadPKcyRSt6vectorIiSaIiEERS1_IhSaIhEERi.constprop.0>:
+     140008a80:	41 54                	push   r12
+     140008a82:	55                   	push   rbp
+     140008a83:	57                   	push   rdi
+> 0000000140008d40 <_Z7pgo_sumPKiyi>:
+     140008d40:	49 89 ca             	mov    r10,rcx
+     140008d43:	49 89 d1             	mov    r9,rdx
+     140008d46:	45 89 c3             	mov    r11d,r8d
+     140008d49:	48 85 d2             	test   rdx,rdx
+>    140008d4c:	74 20                	je     140008d6e <_Z7pgo_sumPKiyi+0x2e>
+     140008d4e:	31 c0                	xor    eax,eax
+     140008d50:	31 c9                	xor    ecx,ecx
+     140008d52:	49 63 14 82          	movsxd rdx,DWORD PTR [r10+rax*4]
+     140008d56:	49 89 d0             	mov    r8,rdx
+     140008d59:	48 01 ca             	add    rdx,rcx
+     140008d5c:	45 39 d8             	cmp    r8d,r11d
+     140008d5f:	48 0f 4c ca          	cmovl  rcx,rdx
+     140008d63:	48 83 c0 01          	add    rax,0x1
+     140008d67:	49 39 c1             	cmp    r9,rax
+>    140008d6a:	75 e6                	jne    140008d52 <_Z7pgo_sumPKiyi+0x12>
+>    140008d6c:	eb 02                	jmp    140008d70 <_Z7pgo_sumPKiyi+0x30>
+     140008d6e:	31 c9                	xor    ecx,ecx
+     140008d70:	48 89 c8             	mov    rax,rcx
+     140008d73:	c3                   	ret
+     140008d74:	90                   	nop
+     140008d75:	66 66 2e 0f 1f 84 00 	data16 cs nop WORD PTR [rax+rax*1+0x0]
+     140008d7c:	00 00 00 00 
+  
+  0000000140008d80 <_Z10pgo_switchPKhPKiy>:
+     140008d80:	53                   	push   rbx
+     140008d81:	49 89 c9             	mov    r9,rcx
+     140008d84:	49 89 d2             	mov    r10,rdx
+     140008d87:	4d 89 c3             	mov    r11,r8
+     140008d8a:	4d 85 c0             	test   r8,r8
+     140008d8d:	74 24                	je     140008db3 <_Z10pgo_switchPKhPKiy+0x33>
+     140008d8f:	31 d2                	xor    edx,edx
+     140008d91:	31 c9                	xor    ecx,ecx
+     140008d93:	4c 8d 05 36 23 00 00 	lea    r8,[rip+0x2336]        # 14000b0d0 <.rdata+0xc0>
+     140008d9a:	41 8b 04 92          	mov    eax,DWORD PTR [r10+rdx*4]
+     140008d9e:	41 80 3c 11 06       	cmp    BYTE PTR [r9+rdx*1],0x6
+     140008da3:	77 65                	ja     140008e0a <_Z10pgo_switchPKhPKiy+0x8a>
+     140008da5:	41 0f b6 1c 11       	movzx  ebx,BYTE PTR [r9+rdx*1]
+     140008daa:	49 63 1c 98          	movsxd rbx,DWORD PTR [r8+rbx*4]
+     140008dae:	4c 01 c3             	add    rbx,r8
+     140008db1:	ff e3                	jmp    rbx
+     140008db3:	31 c9                	xor    ecx,ecx
+     140008db5:	48 89 c8             	mov    rax,rcx
+     140008db8:	5b                   	pop    rbx
+     140008db9:	c3                   	ret
+     140008dba:	83 f0 33             	xor    eax,0x33
+     140008dbd:	48 98                	cdqe

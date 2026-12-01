@@ -1,0 +1,26 @@
+> 0000000140008d00 <_Z7pgo_sumPKiyi>:
+     140008d00:	49 89 ca             	mov    r10,rcx
+     140008d03:	49 89 d1             	mov    r9,rdx
+     140008d06:	45 89 c3             	mov    r11d,r8d
+     140008d09:	48 85 d2             	test   rdx,rdx
+     140008d0c:	74 20                	je     140008d2e <_Z7pgo_sumPKiyi+0x2e>
+     140008d0e:	31 c0                	xor    eax,eax
+     140008d10:	31 c9                	xor    ecx,ecx
+     140008d12:	49 63 14 82          	movsxd rdx,DWORD PTR [r10+rax*4]
+     140008d16:	49 89 d0             	mov    r8,rdx
+     140008d19:	48 01 ca             	add    rdx,rcx
+     140008d1c:	45 39 d8             	cmp    r8d,r11d
+     140008d1f:	48 0f 4c ca          	cmovl  rcx,rdx
+     140008d23:	48 83 c0 01          	add    rax,0x1
+     140008d27:	49 39 c1             	cmp    r9,rax
+     140008d2a:	75 e6                	jne    140008d12 <_Z7pgo_sumPKiyi+0x12>
+     140008d2c:	eb 02                	jmp    140008d30 <_Z7pgo_sumPKiyi+0x30>
+     140008d2e:	31 c9                	xor    ecx,ecx
+     140008d30:	48 89 c8             	mov    rax,rcx
+     140008d33:	c3                   	ret
+     140008d34:	90                   	nop
+     140008d35:	66 66 2e 0f 1f 84 00 	data16 cs nop WORD PTR [rax+rax*1+0x0]
+     140008d3c:	00 00 00 00 
+  
+  0000000140008d40 <_Z10pgo_switchPKhPKiy>:
+     140008d40:	53                   	push   rbx
