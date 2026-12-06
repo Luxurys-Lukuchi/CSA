@@ -4,16 +4,18 @@
 
 ---
 
-## Содержание репозитория
+## Оглавление
 
-* `01_flags/` — `optbench.c` (бенчмарк флагов), `plot_flags.py`, график `flags_perf.png`.
-* `02_ub/` — семь изолированных программ с UB (`ub1_signed_overflow.c` – `ub7_uninit.c`).
-* `03_asan/` — пять программ ошибок памяти (`heap.c`, `stack.c`, `global.c`, `uaf.c`, `uar.c`).
-* `04_msan_lsan_tsan/` — неинициализированная память (`uninit.c`, `uninit_msan_demo.c`), утечка (`leak.c`), гонка данных (`race.cpp`).
-* `05_valgrind/` — тесты с динамической библиотекой (`lib.c`, `main.c`), бенчмарк оверхеда (`overhead.c`), `plot_overhead.py`, график `overhead_comparison.png`.
-* `06_aliasing/` — векторизация с/без `restrict` (`alias.c`) и UB при пересечении буферов (`overlap.c`).
-* `07_contracts/` — `assume.cpp` (`[[assume]]`), `align.c` (`__builtin_assume_aligned`), `unreachable.c` (`__builtin_unreachable`).
-* `08_inline_asm/` — `add_asm.c`, `rdtsc_bench.c`, `volatile_asm.c`.
+1. [Система и условия эксперимента](#1-система-и-условия-эксперимента)
+2. [Навигация по файлам репозитория](#2-навигация-по-файлам-репозитория)
+3. [Пункт 1. Флаги компиляции (`optbench.c`)](#3-пункт-1-флаги-компиляции-optbenchc)
+4. [Пункт 2. UB без санитайзеров и с UBSan](#4-пункт-2-ub-без-санитайзеров-и-с-ubsan)
+5. [Пункты 3–4. ASan, MSan, LSan и TSan](#5-пункты-34-asan-msan-lsan-и-tsan)
+6. [Пункт 5. Valgrind: обычная сборка, библиотеки и цена инструментов](#6-пункт-5-valgrind-обычная-сборка-библиотеки-и-цена-инструментов)
+7. [Пункт 6. Алиасинг и `restrict`](#7-пункт-6-алиасинг-и-restrict)
+8. [Пункт 7. Контракты](#8-пункт-7-контракты)
+9. [Пункт 8. Inline asm](#9-пункт-8-inline-asm)
+10. [Ответы на контрольные вопросы](#10-ответы-на-контрольные-вопросы)
 
 ---
 
@@ -31,9 +33,26 @@
 
 ---
 
-## 2. Пункт 1. Флаги компиляции (`01_flags/optbench.c`)
+## 2. Навигация по файлам репозитория
 
-Написан бенчмарк сложения массивов `int32_t a[N], b[N], c[N]` ($N = 10^6$, 12 МБ в `.bss`) с функцией `add_arrays` (`__attribute__((noinline))`), 5 прогонами через `clock_gettime(CLOCK_MONOTONIC, ...)` и записью `a[N - 1]` в `volatile int32_t sink`.
+Все исходники, скрипты графиков и изображения лежат в корне папки `Задание 8. Compiler_UB`:
+
+| Раздел задания | Файлы |
+|---|---|
+| **1. Флаги компиляции** | [`optbench.c`](./optbench.c), [`plot_flags.py`](./plot_flags.py), [`flags_perf.png`](./flags_perf.png) |
+| **2. 7 программ с UB** | [`ub1_signed_overflow.c`](./ub1_signed_overflow.c), [`ub2_neg_shift.c`](./ub2_neg_shift.c), [`ub3_overshift.c`](./ub3_overshift.c), [`ub4_null_deref.c`](./ub4_null_deref.c), [`ub5_oob_loop.c`](./ub5_oob_loop.c), [`ub6_strict_aliasing.c`](./ub6_strict_aliasing.c), [`ub7_uninit.c`](./ub7_uninit.c) |
+| **3. ASan** | [`heap.c`](./heap.c), [`stack.c`](./stack.c), [`global.c`](./global.c), [`uaf.c`](./uaf.c), [`uar.c`](./uar.c) |
+| **4. MSan, LSan, TSan** | [`uninit.c`](./uninit.c), [`uninit_msan_demo.c`](./uninit_msan_demo.c), [`leak.c`](./leak.c), [`race.cpp`](./race.cpp) |
+| **5. Valgrind и оверхед** | [`lib.c`](./lib.c), [`main.c`](./main.c), [`overhead.c`](./overhead.c), [`plot_overhead.py`](./plot_overhead.py), [`overhead_comparison.png`](./overhead_comparison.png) |
+| **6. Алиасинг и `restrict`** | [`alias.c`](./alias.c), [`overlap.c`](./overlap.c) |
+| **7. Контракты** | [`assume.cpp`](./assume.cpp), [`align.c`](./align.c), [`unreachable.c`](./unreachable.c) |
+| **8. Inline asm** | [`add_asm.c`](./add_asm.c), [`rdtsc_bench.c`](./rdtsc_bench.c), [`volatile_asm.c`](./volatile_asm.c) |
+
+---
+
+## 3. Пункт 1. Флаги компиляции (`optbench.c`)
+
+Написан бенчмарк [`optbench.c`](./optbench.c) для сложения массивов `int32_t a[N], b[N], c[N]` ($N = 10^6$, 12 МБ в `.bss`) с функцией `add_arrays` (`__attribute__((noinline))`), 5 прогонами через `clock_gettime(CLOCK_MONOTONIC, ...)` и записью `a[N - 1]` в `volatile int32_t sink`.
 
 ```bash
 gcc -O0 optbench.c -o opt_O0
@@ -53,7 +72,7 @@ size opt_O0 opt_O1 opt_O2 opt_O3 opt_native
 | `-O3` | `0.8853, 1.0729, 0.9728, 1.1492, 0.8386` | **$0.9728$** | $0.8386$ | `3172` | `xmm0..xmm2` (`movdqu`, `paddd`) | $2.59\times$ |
 | `-O3 -march=native` | `0.8882, 0.8050, 0.6891, 0.6852, 0.7112` | **$0.7112$** | $0.6852$ | `3256` | `xmm0`, `ymm0` (`vmovdqu`, `vpaddd`) | **$3.54\times$** |
 
-![Зависимость времени сложения массивов и размера .text от флагов](./01_flags/flags_perf.png)
+![Зависимость времени сложения массивов и размера .text от флагов](./flags_perf.png)
 
 ### Выводы по пункту 1
 * **Выбор медианы:** из 5 прогонов выбрана **медиана**, поскольку в многозадачной ОС (Windows + WSL2) отдельные запуски подвержены разовым вытеснениям планировщика и колебаниям турбо-частоты; медиана устойчива к единичным выбросам (минимум, напротив, занижает типичную стоимость, если один прогон случайно попал на «горячий» пик частоты).
@@ -63,19 +82,19 @@ size opt_O0 opt_O1 opt_O2 opt_O3 opt_native
 
 ---
 
-## 3. Пункт 2. UB без санитайзеров и с UBSan (`02_ub/`)
+## 4. Пункт 2. UB без санитайзеров и с UBSan
 
 Семь изолированных программ собраны как C17 (`gcc -std=c17 -O0`/`-O2`) и проверены под UBSan (`gcc -std=c17 -O1/-O2 -g -fsanitize=undefined -fno-sanitize-recover=all`).
 
 | # | Программа / UB | `-O0` | `-O2` | UBSan (`-O1` / `-O2`) | Что сделал компилятор на `-O2` |
 |---|---|---|---|---|---|
-| 1 | `ub1`: `x + 1 > x` при `INT_MAX` | `1` | `1` | **Пропустил** (`-O1` и `-O2`) | Свернул в константу `1` ещё на фронтенде (даже на `-O0`) |
-| 2 | `ub2`: `-1 << 8` (C17 vs C++20) | `-256` | `-256` | **Поймал** (`ub2:5:14`), в C++20 чисто | `shl eax, 8` (в C++20 сдвиг отрицательного влево определён) |
-| 3 | `ub3`: `1ULL << 64` | `0` | `0` | **Поймал** (`ub3:6:14`) | Свернул в константу `0` (`xor eax, eax`), хотя x86 `shl` даёт `1` |
-| 4 | `ub4`: `*p`, затем `if (p == NULL)` | `SIGSEGV` | `SIGSEGV` | **Поймал** (`ub4:5:9`) | Полностью удалил ветку `if (p == NULL)` |
-| 5 | `ub5`: `contains(42)` с `i <= 10` | `0` | **`1`** | **Поймал** (`ub5:8:21`) | **Удалил весь цикл** и вернул константу `1` (`mov eax, 1`) |
-| 6 | `ub6`: `foo(int*, short*)` с `&i` | `10` (`i=10`) | **`5`** (`i=10`) | **Пропустил** (`-O1` и `-O2`) | Не перечитал `*x`, вернул константу `5` по strict aliasing |
-| 7 | `ub7`: чтение неиниц. `int x` | `0x25270160` | `0` | **Пропустил** (`-O1` и `-O2`) | Свернул в `xor eax, eax` (`0`) |
+| 1 | [`ub1_signed_overflow.c`](./ub1_signed_overflow.c): `x + 1 > x` при `INT_MAX` | `1` | `1` | **Пропустил** (`-O1` и `-O2`) | Свернул в константу `1` ещё на фронтенде (даже на `-O0`) |
+| 2 | [`ub2_neg_shift.c`](./ub2_neg_shift.c): `-1 << 8` (C17 vs C++20) | `-256` | `-256` | **Поймал** (`ub2:5:14`), в C++20 чисто | `shl eax, 8` (в C++20 сдвиг отрицательного влево определён) |
+| 3 | [`ub3_overshift.c`](./ub3_overshift.c): `1ULL << 64` | `0` | `0` | **Поймал** (`ub3:6:14`) | Свернул в константу `0` (`xor eax, eax`), хотя x86 `shl` даёт `1` |
+| 4 | [`ub4_null_deref.c`](./ub4_null_deref.c): `*p`, затем `if (p == NULL)` | `SIGSEGV` | `SIGSEGV` | **Поймал** (`ub4:5:9`) | Полностью удалил ветку `if (p == NULL)` |
+| 5 | [`ub5_oob_loop.c`](./ub5_oob_loop.c): `contains(42)` с `i <= 10` | `0` | **`1`** | **Поймал** (`ub5:8:21`) | **Удалил весь цикл** и вернул константу `1` (`mov eax, 1`) |
+| 6 | [`ub6_strict_aliasing.c`](./ub6_strict_aliasing.c): `foo(int*, short*)` с `&i` | `10` (`i=10`) | **`5`** (`i=10`) | **Пропустил** (`-O1` и `-O2`) | Не перечитал `*x`, вернул константу `5` по strict aliasing |
+| 7 | [`ub7_uninit.c`](./ub7_uninit.c): чтение неиниц. `int x` | `0x25270160` | `0` | **Пропустил** (`-O1` и `-O2`) | Свернул в `xor eax, eax` (`0`) |
 
 ### Ключевые фрагменты ассемблера (`objdump -d -M intel`)
 
@@ -124,7 +143,7 @@ ub5_oob_loop.c:8:21: runtime error: index 10 out of bounds for type 'int [10]'
 
 ---
 
-## 4. Пункты 3–4. ASan, MSan, LSan и TSan (`03_asan/`, `04_msan_lsan_tsan/`)
+## 5. Пункты 3–4. ASan, MSan, LSan и TSan
 
 ### Команды сборки
 
@@ -146,19 +165,16 @@ g++ -O1 -g -fsanitize=thread -pthread race.cpp -o race_tsan_gcc
 
 ### Сокращённые выводы санитайзеров
 
-**3.1 `heap.c` (ASan `-O0` vs `-O1`):**
-
+**3.1 [`heap.c`](./heap.c) (ASan `-O0` vs `-O1`):**
 ```text
 ERROR: AddressSanitizer: heap-buffer-overflow on address 0x780fbafe0028
 WRITE of size 1 at 0x780fbafe0028 thread T0
 0x780fbafe0028 is located 8 bytes after 16-byte region [0x780fbafe0010,0x780fbafe0020)
 SUMMARY: AddressSanitizer: heap-buffer-overflow heap.c:6 in main
 ```
-
 На `-O1` программа завершилась с `exit=0` без ошибок: оптимизатор увидел, что записанное в `p[24]` значение нигде не читается, и выкинул и запись, и пару `malloc`/`free` (dead store elimination) до инструментирования. Аналогично в `stack.c` с константным `int local[100] = {0}` на `-O1` GCC свернул чтение в `0`; после заполнения массива в цикле `local[i] = i + argc` ASan поймал ошибку.
 
-**3.2 `stack.c` (ASan):**
-
+**3.2 [`stack.c`](./stack.c) (ASan):**
 ```text
 ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7a5e065f01c4
 READ of size 4 at 0x7a5e065f01c4 thread T0
@@ -166,8 +182,7 @@ READ of size 4 at 0x7a5e065f01c4 thread T0
 SUMMARY: AddressSanitizer: stack-buffer-overflow stack.c:7 in main
 ```
 
-**3.3 `global.c` (ASan):**
-
+**3.3 [`global.c`](./global.c) (ASan):**
 ```text
 ERROR: AddressSanitizer: global-buffer-overflow on address 0x59bf5ce11274
 READ of size 4 at 0x59bf5ce11274 thread T0
@@ -175,16 +190,14 @@ READ of size 4 at 0x59bf5ce11274 thread T0
 SUMMARY: AddressSanitizer: global-buffer-overflow global.c:7 in main
 ```
 
-**3.4 `uaf.c` (ASan):**
-
+**3.4 [`uaf.c`](./uaf.c) (ASan):**
 ```text
 ERROR: AddressSanitizer: heap-use-after-free on address 0x73892c1e0010
 READ of size 4 at 0x73892c1e0010 thread T0
 SUMMARY: AddressSanitizer: heap-use-after-free uaf.c:9 in main
 ```
 
-**3.5 `uar.c` (Clang ASan):**
-
+**3.5 [`uar.c`](./uar.c) (Clang ASan):**
 ```text
 ERROR: AddressSanitizer: stack-use-after-return on address 0x7360f9b00020
 READ of size 4 at 0x7360f9b00020 thread T0
@@ -192,18 +205,15 @@ Address 0x7360f9b00020 is located in stack of thread T0 at offset 32 in frame
 SUMMARY: AddressSanitizer: stack-use-after-return (uar_asan+0x115c1c)
 ```
 
-**4.1 `uninit_msan_demo.c` (MSan vs ASan):**
-
+**4.1 [`uninit.c`](./uninit.c) / [`uninit_msan_demo.c`](./uninit_msan_demo.c) (MSan vs ASan):**
 ```text
 WARNING: MemorySanitizer: use-of-uninitialized-value
   Uninitialized value was created by an allocation of 'a' in the stack frame
 SUMMARY: MemorySanitizer: use-of-uninitialized-value (uninit_msan_demo+0xd062b)
 ```
+ASan на том же коде завершился с `exit=0`. В варианте без `noinline`-функции инициализации (`uninit.c`) Clang 21 на `-O1` свернул ветвление по `poison`-значению до проверок MSan; вынос `init_second(a)` в `uninit_msan_demo.c` запретил свёртку и активировал диагностику MSan.
 
-ASan на том же коде завершился с `exit=0`. В варианте без `noinline`-функции инициализации (`a[1] = 1` в `main`) Clang 21 на `-O1` свернул ветвление по `poison`-значению до проверок MSan; вынос `init_second(a)` запретил свёртку и активировал диагностику MSan.
-
-**4.2 `leak.c` (LSan в составе ASan):**
-
+**4.2 [`leak.c`](./leak.c) (LSan в составе ASan):**
 ```text
 ERROR: LeakSanitizer: detected memory leaks
 Direct leak of 10 byte(s) in 1 object(s) allocated from:
@@ -212,8 +222,7 @@ Direct leak of 10 byte(s) in 1 object(s) allocated from:
 SUMMARY: AddressSanitizer: 10 byte(s) leaked in 1 allocation(s).
 ```
 
-**4.3 `race.cpp` (TSan):**
-
+**4.3 [`race.cpp`](./race.cpp) (TSan):**
 ```text
 WARNING: ThreadSanitizer: data race
   Read of size 1 at 0x555555558152 by thread T2:
@@ -231,7 +240,7 @@ SUMMARY: ThreadSanitizer: data race race.cpp:15 in operator()
 
 ---
 
-## 5. Пункт 5. Valgrind: обычная сборка, библиотеки и цена инструментов (`05_valgrind/`)
+## 6. Пункт 5. Valgrind: обычная сборка, библиотеки и цена инструментов
 
 ### Команды сборки и запуска
 
@@ -260,12 +269,12 @@ gcc -O1 -g global.c -o global && valgrind ./global
 ### Сравнение с санитайзерами и эксперимент с `libfoo.so`
 1. **Valgrind на бинарнике с ASan:** запуск `valgrind ./heap_asan_O0` завершился отказом инициализации ASan: `ASan runtime does not come first in initial library list`. Оба инструмента конфликтуют за перехват `malloc`/динамического загрузчика и резервирование огромных областей виртуальной памяти под теневые карты.
 2. **Почему Valgrind не видит выход за границы стека и глобальных переменных:** Valgrind анализирует готовый машинный код (бинарную трансляцию), в котором границы отдельных локальных и глобальных массивов уже стёрты — процессор видит лишь смещения от `rsp`/`rip` внутри единого фрейма стека или секции `.bss`. Чтобы вставить красные зоны (redzones) между переменными, нужно участие **компилятора** (как делает ASan). В `stack` Valgrind поймал лишь побочный эффект (передачу неинициализированных байтов в `printf`), а в `global` промолчал.
-3. **Динамическая библиотека `libfoo.so` (`lib.c` + `main.c`):**
+3. **Динамическая библиотека `libfoo.so` ([`lib.c`](./lib.c) + [`main.c`](./main.c)):**
    * `libfoo.so` **без ASan** + `main` с ASan $\rightarrow$ `main finished` (`exit=0`, **ошибка пропущена**): хотя `malloc` был перехвачен рантаймом ASan, сама инструкция записи `p[24] = 99` внутри неинструментированной библиотеки не содержит проверки теневой памяти.
    * `libfoo.so` **без ASan** + обычный `main` под **Valgrind** $\rightarrow$ **поймана** (`Invalid write of size 1 at buggy_lib_func (lib.c:6)`): Valgrind транслирует и проверяет весь исполняемый машинный код процесса, включая сторонние `.so`.
    * `libfoo.so` **с ASan** + `main` с ASan $\rightarrow$ **поймана** (`heap-buffer-overflow` в `lib.c:6`).
 
-### Цена инструментов (`overhead.c`, сумма $10^8$ `int32`, `-O2`, 5 прогонов)
+### Цена инструментов ([`overhead.c`](./overhead.c), сумма $10^8$ `int32`, `-O2`, 5 прогонов)
 
 | Конфигурация | Прогоны (мс) | Медиана (мс) | Замедление |
 |---|---|---:|---:|
@@ -274,7 +283,7 @@ gcc -O1 -g global.c -o global && valgrind ./global
 | UBSan (`-fsanitize=undefined`) | `92.75, 93.96, 92.67, 93.31, 94.26` | **$93.31$** | **$1.88\times$** |
 | Valgrind Memcheck | `449.63, 446.74, 432.22, 430.03, 435.59` | **$435.59$** | **$8.79\times$** |
 
-![Сравнение замедления инструментов на CPU-bound цикле](./05_valgrind/overhead_comparison.png)
+![Сравнение замедления инструментов на CPU-bound цикле](./overhead_comparison.png)
 
 *Примечание:* в этом цикле UBSan ($1.88\times$) оказался немного медленнее ASan ($1.64\times$), поскольку знаковое сложение `s += arr[i]` на каждой итерации вынуждает UBSan вставлять проверку флага переполнения `OF` и препятствует автовекторизации цикла, тогда как ASan проверяет теневую память потоково и остаётся ограничен в основном пропускной способностью кэша/ОЗУ. Valgrind замедлил цикл почти в **$8.8\times$** (на менее memory-bound задачах с ветвлениями и вызовами замедление достигает $15\text{–}30\times$).
 
@@ -290,7 +299,9 @@ gcc -O1 -g global.c -o global && valgrind ./global
 
 ---
 
-## 6. Пункт 6. Алиасинг и `restrict` (`06_aliasing/`)
+## 7. Пункт 6. Алиасинг и `restrict`
+
+Файлы: [`alias.c`](./alias.c), [`overlap.c`](./overlap.c).
 
 ```bash
 gcc -O2 alias.c -o alias
@@ -333,93 +344,85 @@ jbe    14a0 <scalar_fallback>
 
 ---
 
-## 7. Пункт 7. Контракты (`07_contracts/`)
+## 8. Пункт 7. Контракты
 
-1. **`[[assume(x >= 0)]]` (`assume.cpp`, `g++ -std=c++23 -O2`):**
+1. **`[[assume(x >= 0)]]` ([`assume.cpp`](./assume.cpp), `g++ -std=c++23 -O2`):**
    * Вывод: `half_plain(-1) = 0`, `half_assume(-1) = -1`.
    * Ассемблер:
-
-```asm
-<_Z10half_plaini>:                 <_Z11half_assumei>:
-    mov    eax, edi                    mov    eax, edi
-    shr    eax, 0x1f   ; коррекция     sar    eax, 1     ; только сдвиг!
-    add    eax, edi    ; знака         ret
-    sar    eax, 1
-    ret
-```
-
+     ```asm
+     <_Z10half_plaini>:                 <_Z11half_assumei>:
+         mov    eax, edi                    mov    eax, edi
+         shr    eax, 0x1f   ; коррекция     sar    eax, 1     ; только сдвиг!
+         add    eax, edi    ; знака         ret
+         sar    eax, 1
+         ret
+     ```
    * **Обещание:** `x` никогда не отрицателен. Компилятор убрал коррекцию округления к нулю (`shr` + `add`), оставив арифметический сдвиг `sar eax, 1`, который округляет к $-\infty$ (`-1 >> 1 == -1`).
 
-2. **`__builtin_assume_aligned(p, 32)` (`align.c`):**
+2. **`__builtin_assume_aligned(p, 32)` ([`align.c`](./align.c)):**
    * Передан невыровненный адрес `buf + 1`.
    * На `gcc -O1 -fsanitize=alignment` компилятор **поверил** контракту и не вставил сработавшей проверки (`read_aligned(buf+1) = 67305985`), зато на `gcc -O0 -fsanitize=undefined` поймал `load of misaligned address ... requires 4 byte alignment` (`align.c:7`), а **`clang -O1 -fsanitize=alignment`** диагностировал именно нарушение контракта: `align.c:6:59: runtime error: assumption of 32 byte alignment for pointer of type 'const void *' failed`.
    * **Обещание:** адрес кратен 32 байтам (позволяет генерировать выровненные инструкции вроде `vmovdqa`, которые на невыровненном адресе вызывают `#GP` / `SIGSEGV`).
 
-3. **`__builtin_unreachable()` в `default` (`unreachable.c`, `gcc -O2`):**
+3. **`__builtin_unreachable()` в `default` ([`unreachable.c`](./unreachable.c), `gcc -O2`):**
    * Вывод: `switch_plain(5) = -1`, `switch_unreachable(5) = 60`.
    * Ассемблер:
-
-```asm
-<switch_plain>:                    <switch_unreachable>:
-    lea    eax, [rdi+rdi*4+0x5]        lea    eax, [rdi+rdi*4+0x5]
-    mov    edx, 0xffffffff             add    eax, eax
-    add    eax, eax                    ret
-    cmp    edi, 0x3    ; удалено в unreachable
-    cmovae eax, edx    ; удалено в unreachable
-    ret
-```
-
+     ```asm
+     <switch_plain>:                    <switch_unreachable>:
+         lea    eax, [rdi+rdi*4+0x5]        lea    eax, [rdi+rdi*4+0x5]
+         mov    edx, 0xffffffff             add    eax, eax
+         add    eax, eax                    ret
+         cmp    edi, 0x3    ; удалено в unreachable
+         cmovae eax, edx    ; удалено в unreachable
+         ret
+     ```
    * **Обещание:** `x` принимает только значения `0, 1, 2`. Компилятор свернул `switch` в линейную формулу $(x + 1) \cdot 10$ и удалил проверку диапазона `cmp edi, 3`, поэтому при $x = 5$ функция молча вернула `60`.
 
 **Отличие от `assert`:** `assert` — это **проверка в рантайме** (при нарушении программа детерминированно падает с диагностикой в debug-сборке). Контракты `[[assume]]`, `__builtin_assume_aligned` и `__builtin_unreachable` **не генерируют проверок** — они дают оптимизатору право считать условие истинным; его нарушение — UB, молча искажающее логику программы.
 
 ---
 
-## 8. Пункт 8. Inline asm (`08_inline_asm/`)
+## 9. Пункт 8. Inline asm
 
-1. **Сложение `long` и сравнение с `a + b` (`add_asm.c`):**
+1. **Сложение `long` и сравнение с `a + b` ([`add_asm.c`](./add_asm.c)):**
    * Двухоперандная инструкция x86 `add %1, %0` с ограничением `"+r"(res)` корректно отработала на всех парах (`10+25=35`, `-15+7=-8`, `-100+(-250)=-350`, `10^12-1=999999999999`).
    * Сравнение константной свёртки (`gcc -O2`):
+     ```asm
+     <test_const_plain>:                 <test_const_asm>:
+         mov    eax, 0x3a   ; 58             mov    rdx, 0xffffffffffffffd6
+         ret                                 mov    eax, 0x64
+                                             add    rax, rdx
+                                             ret
+     ```
+     Обычное `a + b` компилятор свернул на этапе компиляции в `58`, а `inline asm` для оптимизатора — «чёрный ящик»: компилятор не знает семантику текста внутри, не может выполнить constant folding, перестановку или автовекторизацию (интринсики в отличие от asm имеют известную компилятору семантику).
 
-```asm
-<test_const_plain>:                 <test_const_asm>:
-    mov    eax, 0x3a   ; 58             mov    rdx, 0xffffffffffffffd6
-    ret                                 mov    eax, 0x64
-                                        add    rax, rdx
-                                        ret
-```
-
-   Обычное `a + b` компилятор свернул на этапе компиляции в `58`, а `inline asm` для оптимизатора — «чёрный ящик»: компилятор не знает семантику текста внутри, не может выполнить constant folding, перестановку или автовекторизацию (интринсики в отличие от asm имеют известную компилятору семантику).
-
-2. **Счётчик TSC (`rdtsc_bench.c`):**
+2. **Счётчик TSC ([`rdtsc_bench.c`](./rdtsc_bench.c)):**
    * Пустой цикл ($10^7$ итераций): `rdtsc (lfence+rdtsc)` = `3 821 580` тиков ($0.38$ тика/итер), `__rdtsc()` = `3 821 400` тиков, `clock_gettime` = $1.28\text{ мс}$ (эффективная частота TSC = **$2.994\text{ ГГц}$**).
    * Зависимый обход памяти (pointer chasing, $2 \cdot 10^6$ шагов по 16 МиБ): `rdtsc` = `540 631 605` тиков ($270.32$ тика/шаг), `clock_gettime` = $180.56\text{ мс}$ (**$90.28\text{ нс/шаг}$** — латентность случайного доступа в DRAM).
    * **Почему TSC — не «такты ядра» и зачем `lfence`/`rdtscp`:** современный `Invariant TSC` тикает с фиксированной базовой частотой (здесь $\approx 3.0\text{ ГГц}$), тогда как реальная частота ядра динамически меняется (турбо до $4.0\text{ ГГц}$ или энергосбережение — поэтому пустой цикл занял $0.38$ тика TSC на итерацию). Без сериализующего барьера (`lfence` перед `rdtsc` или `rdtscp`) out-of-order процессор может выполнить `rdtsc` раньше или позже измеряемых инструкций, исказив замер коротких участков.
 
-3. **Влияние `volatile` и `"memory"` clobber (`volatile_asm.c`):**
+3. **Влияние `volatile` и `"memory"` clobber ([`volatile_asm.c`](./volatile_asm.c)):**
+   ```asm
+   ; Clang 21 (-O2) без volatile (diff_nonvol): два rdtsc свернулись в один, разница = 0
+   <diff_nonvol>:
+       inc    DWORD PTR [rdi]
+       xor    eax, eax
+       ret
 
-```asm
-; Clang 21 (-O2) без volatile (diff_nonvol): два rdtsc свернулись в один, разница = 0
-<diff_nonvol>:
-    inc    DWORD PTR [rdi]
-    xor    eax, eax
-    ret
-
-; Clang 21 (-O2) с volatile и "memory" (diff_vol_mem): оба rdtsc сохранены, *p += 1 строго между ними
-<diff_vol_mem>:
-    rdtsc
-    ...
-    inc    DWORD PTR [rdi]
-    rdtsc
-    ...
-    ret
-```
-
-GCC 15 оставил оба `rdtsc` в `diff_nonvol`, но **стандарт расширенного asm разрешает свёртку (CSE)**, как это сделал Clang 21: блок `asm` без `volatile` и без входных операндов компилятор имеет право считать чистой функцией без побочных эффектов, возвращающей одно и то же значение. Модификатор `volatile` запрещает удалять и объединять блоки `asm`, а `"memory"` clobber служит **барьером компилятора**, запрещая переносить чтения и записи памяти (`*p += 1`) через границу `asm` (и заставляя сбросить закэшированные в регистрах значения в память).
+   ; Clang 21 (-O2) с volatile и "memory" (diff_vol_mem): оба rdtsc сохранены, *p += 1 строго между ними
+   <diff_vol_mem>:
+       rdtsc
+       ...
+       inc    DWORD PTR [rdi]
+       rdtsc
+       ...
+       ret
+   ```
+   GCC 15 оставил оба `rdtsc` в `diff_nonvol`, но **стандарт расширенного asm разрешает свёртку (CSE)**, как это сделал Clang 21: блок `asm` без `volatile` и без входных операндов компилятор имеет право считать чистой функцией без побочных эффектов, возвращающей одно и то же значение. Модификатор `volatile` запрещает удалять и объединять блоки `asm`, а `"memory"` clobber служит **барьером компилятора**, запрещая переносить чтения и записи памяти (`*p += 1`) через границу `asm` (и заставляя сбросить закэшированные в регистрах значения в память).
 
 ---
 
-## 9. Ответы на контрольные вопросы
+## 10. Ответы на контрольные вопросы
 
 1. **Почему `x + 1 > x` компилятор заменяет на константу `1`? В каком стандарте это разрешено?**  
    В стандартах **C** (C89/C99/C11/C17/C23, §6.5) и **C++** переполнение знаковых целых (`signed integer overflow`) является неопределённым поведением (UB). Компилятор исходит из того, что корректная программа никогда не вызывает UB, значит $x < \text{INT\_MAX}$, а для всех таких $x$ математически всегда верно $x + 1 > x$.
