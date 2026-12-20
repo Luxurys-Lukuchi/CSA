@@ -1,0 +1,5 @@
+case,layout,time_ms,bytes_read_mb,bytes_per_op,bw_gbs,checksum
+sum_x,AoS,8.094,120.0,12,14.83,4796612.0
+sum_x,SoA,3.009,40.0,4,13.29,4796612.0
+sum_xyz,AoS,10.130,120.0,4,11.85,13224195.0
+sum_xyz,SoA,7.913,120.0,4,15.16,13224195.0
