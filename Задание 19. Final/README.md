@@ -6,6 +6,11 @@
 
 ---
 
+
+![SGEMM tierlist](sgemm_tierlist.png)
+
+
+
 ## Зависимости
 
 * ОС: Linux или WSL2 (Ubuntu) на процессоре x86-64 с поддержкой **AVX2** и **FMA**.
